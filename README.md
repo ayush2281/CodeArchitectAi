@@ -16,6 +16,8 @@
   <img src="https://img.shields.io/badge/Streamlit-Dashboard-red?logo=streamlit&logoColor=white" alt="Streamlit">
   <img src="https://img.shields.io/badge/Groq-AI%20Inference-black" alt="Groq">
   <img src="https://img.shields.io/badge/Qwen-Architecture%20Reports-6f42c1" alt="Qwen">
+  <img src="https://img.shields.io/badge/ChromaDB-Vector%20Store-ff6f00" alt="ChromaDB">
+  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white" alt="Docker">
 </p>
 
 ---
@@ -163,6 +165,27 @@ The current implementation uses a **Groq-hosted Qwen model** for report generati
 
 ---
 
+### 💬 Codebase AI Chat — Ask Your Codebase (RAG)
+
+Ask natural-language questions about an uploaded or local Python repository and receive grounded answers with source file paths, symbol names, and line ranges.
+
+* **Secret-Safe Filtering**: Indexes `.py`, `.md`, `.txt`, `.json`, `.yaml`, `.yml`, and `requirements.txt` while excluding `.env`, keys/credentials, `.git`, `.venv`, `__pycache__`, and binary files.
+* **Code-Aware AST Chunking**: Splits Python files by functions, classes, methods, and module-level blocks with line-number metadata.
+* **Local Embeddings**: Uses lightweight ONNX-based `all-MiniLM-L6-v2` embeddings via ChromaDB (`DefaultEmbeddingFunction`)—no PyTorch or GPU required.
+* **Isolated Vector Storage**: Stores embeddings in persistent per-repository ChromaDB collections so different uploaded projects never mix context.
+* **Preserved LLM Generation**: Reuses the existing Groq-hosted `qwen/qwen3.8-27b` integration to generate grounded answers and honest fallbacks when context is insufficient.
+
+#### Example Codebase Questions
+
+* *What does this project do?*
+* *Which file contains the main application?*
+* *Which function handles file scanning?*
+* *Explain how `build_dependency_graph` creates the dependency graph.*
+* *What does `analyze_project.py` do?*
+* *Where is the Groq LLM client configured?*
+
+---
+
 ### 📊 Interactive Dashboard
 
 The Streamlit dashboard presents:
@@ -253,6 +276,12 @@ CodeArchitectAI/
 │       ├── architecture_report.py
 │       ├── analyze_project.py
 │       └── graph_visualization.py
+│   │
+│   └── rag/
+│       ├── file_filter.py
+│       ├── chunker.py
+│       ├── vector_store.py
+│       └── rag_pipeline.py
 │
 ├── outputs/
 │
@@ -264,6 +293,11 @@ CodeArchitectAI/
 │   ├── call-graph.png
 │   └── change-impact.png
 │
+├── tests/
+├── Dockerfile
+├── .dockerignore
+├── docker-compose.yml
+├── .env.example
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -281,7 +315,10 @@ CodeArchitectAI/
 | **PyVis**        | Interactive graph visualization |
 | **Streamlit**    | Web dashboard                   |
 | **Groq**         | AI inference                    |
-| **Qwen**         | Architecture report generation  |
+| **Qwen**         | Architecture reports & RAG Q&A  |
+| **ChromaDB**     | Persistent vector database      |
+| **ONNX MiniLM**  | Local `all-MiniLM-L6-v2` embeddings |
+| **Docker**       | Containerized deployment        |
 | **Git / GitHub** | Version control                 |
 
 ---
@@ -332,6 +369,45 @@ streamlit run src/app.py
 ```
 
 The Streamlit application will open in your browser.
+
+---
+
+## 🐳 Docker Setup
+
+A `Dockerfile` (Python 3.11-slim) and `docker-compose.yml` are included for containerized deployment with persistent ChromaDB vector storage.
+
+### 1. Create your environment file
+
+Copy `.env.example` to `.env` and add your Groq API key:
+
+```bash
+cp .env.example .env
+```
+
+`.env` is listed in `.gitignore` and `.dockerignore` so credentials are never committed or baked into the image.
+
+### 2. Build and run with Docker
+
+```bash
+docker build -t codearchitect-ai .
+docker run -p 8501:8501 --env-file .env -v $(pwd)/chroma_db:/app/chroma_db codearchitect-ai
+```
+
+Or using Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+Then open `http://localhost:8501` in your browser.
+
+---
+
+## 🧪 Running Tests
+
+```bash
+pytest -v
+```
 
 ---
 

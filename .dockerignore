@@ -1,0 +1,17 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.env.*
+!.env.example
+outputs/
+chroma_db/
+research/
+tests/
+.pytest_cache/
+dependency_graph.html
+call_graph.html
+*.log
