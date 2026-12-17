@@ -6,3 +6,7 @@ dependency_graph.html
 call_graph.html
 lib/
 outputs/
+chroma_db/
+.pytest_cache/
+.chroma_cache/
+.venv-rag/
